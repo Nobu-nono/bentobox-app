@@ -1,6 +1,11 @@
 <?php
 
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\CutoffPenaltyController;
+use App\Http\Controllers\DeliveryScheduleController;
+use App\Http\Controllers\MenuController;
+use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\SubscriptionController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -22,6 +27,17 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    Route::resource('menus', MenuController::class);
+    Route::resource('subscriptions', SubscriptionController::class);
+    Route::resource('delivery-schedules', DeliveryScheduleController::class);
+    Route::resource('payments', PaymentController::class);
+    Route::resource('cutoff-penalties', CutoffPenaltyController::class);
+
+    Route::post('/delivery-schedules/{deliverySchedule}/cancel', [DeliveryScheduleController::class, 'cancel'])
+        ->name('delivery-schedules.cancel');
+    Route::post('/payments/{payment}/confirm', [PaymentController::class, 'confirm'])
+        ->name('payments.confirm');
 });
 
 require __DIR__.'/auth.php';

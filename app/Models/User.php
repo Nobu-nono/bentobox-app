@@ -22,8 +22,18 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'phone',
     ];
 
+    public function subscriptions()
+    {
+        return $this->hasMany(Subscription::class);
+    }
+
+    public function cutoffPenalties()
+    {
+        return $this->hasMany(CutoffPenalty::class);
+    }
     /**
      * The attributes that should be hidden for serialization.
      *
