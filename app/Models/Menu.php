@@ -13,4 +13,9 @@ class Menu extends Model
     {
         return $this->hasMany(DeliverySchedule::class);
     }
+
+    public function scopeAvailable($query)
+    {
+        return $query->where('is_available', true);
+    }
 }

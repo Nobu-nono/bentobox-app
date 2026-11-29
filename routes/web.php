@@ -28,7 +28,14 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
-    Route::resource('menus', MenuController::class);
+    Route::get('menus', [MenuController::class, 'index'])->name('menus.index');
+
+    Route::middleware('role:admin,manager')->group(function () {
+        Route::post('/menus', [MenuController::class, 'store'])->name('menus.store');
+        Route::put('/menus/{menu}', [MenuController::class, 'update'])->name('menus.update');
+        Route::delete('/menus/{menu}', [MenuController::class, 'destroy'])->name('menus.destroy');
+    });
+
     Route::resource('subscriptions', SubscriptionController::class);
     Route::resource('delivery-schedules', DeliveryScheduleController::class);
     Route::resource('payments', PaymentController::class);

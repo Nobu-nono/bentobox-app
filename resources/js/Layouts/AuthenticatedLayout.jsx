@@ -4,6 +4,7 @@ import NavLink from '@/Components/NavLink';
 import ResponsiveNavLink from '@/Components/ResponsiveNavLink';
 import { Link, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import FlashMessage from '@/Components/FlashMessage';
 
 export default function AuthenticatedLayout({ header, children }) {
     const user = usePage().props.auth.user;
@@ -29,6 +30,12 @@ export default function AuthenticatedLayout({ header, children }) {
                                     active={route().current('dashboard')}
                                 >
                                     Dashboard
+                                </NavLink>
+                                <NavLink
+                                    href={route('menus.index')}
+                                    active={route().current('menus.*')}
+                                >
+                                    Katalog Menu
                                 </NavLink>
                             </div>
                         </div>
@@ -133,6 +140,12 @@ export default function AuthenticatedLayout({ header, children }) {
                             active={route().current('dashboard')}
                         >
                             Dashboard
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink
+                            href={route('menus.index')}
+                            active={route().current('menus.*')}
+                        >
+                            Katalog Menu
                         </ResponsiveNavLink>
                     </div>
 
