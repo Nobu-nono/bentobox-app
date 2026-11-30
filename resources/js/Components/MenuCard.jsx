@@ -68,7 +68,7 @@ export default function MenuCard({ menu, canManage = false, onEdit, onDelete, on
                         </button>
                         <button
                             onClick={() => onDelete(menu)}
-                            className="rounded-full bg-red-100 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-200"
+                            className="flex h-10 w-10 items-center justify-center rounded-full bg-red-100 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-200"
                         >
                             <Trash2 className="h-4 w-4 stroke-[2.5]" />
                         </button>
