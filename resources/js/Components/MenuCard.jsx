@@ -1,20 +1,27 @@
-import React from 'react';
+import React, {useState} from 'react';
 import { formatRupiah } from '@/Utils/formatters';
-import { Plus, Pencil, Trash2 } from 'lucide-react';
-import { Utensils } from 'lucide-react';
+import { Plus, Pencil, Trash2, Utensils, UtensilsCrossed } from 'lucide-react';
+
 
 export default function MenuCard({ menu, canManage = false, onEdit, onDelete, onSelect }) {
+    const [imgError, setImgError] = useState(false);
+
     return (
-        <div className="relative flex flex-col justify-between rounded-2xl border border-gray-100 bg-white p-5 shadow-sm transition hover:shadow-md">
+        <div className="relative flex flex-col justify-between rounded-2xl border border-gray-100 bg-white p-5 shadow-sm transition hover:shadow-2xl">
             <div className="flex gap-4">
-                <img
-                    src={
-                        menu.image_product_url ||
-                        'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=300&q=80'
-                    }
-                    alt={menu.name}
-                    className="h-24 w-24 flex-shrink-0 rounded-xl bg-gray-100 object-cover"
-                />
+                {menu.image_product_url && ! imgError ? (
+                    <img
+                        src={menu.image_product_url}
+                        alt={menu.name}
+                        onError={() => setImgError(true)}
+                        className="h-24 w-24 flex-shrink-0 rounded-xl bg-gray-100 object-cover"
+                    />
+                ) : (
+                    <div className="flex h-24 w-24 flex-shrink-0 flex-col items-center justify-center rounded-xl border border-dashed border-gray-200 bg-gray-50 text-gray-400">
+                        <UtensilsCrossed className="h-7 w-7" />
+                        <span className="mt-1 text-[10px] font-medium">No Image</span>
+                    </div>
+                )}
                 <div className="flex-1">
                     <h3 className="text-2xl font-extrabold leading-tight tracking-tight text-gray-900">{menu.name}</h3>
                     <p className="mt-1 line-clamp-3 text-sm leading-relaxed text-gray-500">
