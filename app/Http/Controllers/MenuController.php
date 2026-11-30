@@ -6,6 +6,8 @@ use App\Models\Menu;
 use App\Http\Requests\MenuRequest;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class MenuController extends Controller
 {
@@ -26,7 +28,11 @@ class MenuController extends Controller
      */
     public function store(MenuRequest $request)
     {
-        Menu::create($request->validated());
+        $data = $request->validated();
+        if ($request->hasFile('image')) {
+            $data['image_product_url'] = $request->file('image')->store('Images/Menus', 'public');
+        }
+        Menu::create($data);
 
         return redirect()->route('menus.index')->with('success', 'Menu item created successfully.');
     }
@@ -36,7 +42,16 @@ class MenuController extends Controller
      */
     public function update(MenuRequest $request, Menu $menu)
     {
-        $menu->update($request->validated());
+        $data = $request->validated();
+
+        if ($request->hasFile('image')) {
+            $oldPath = $menu->getRawOriginal('image');
+            if ($oldPath && ! Str::startsWith($oldPath, ['/assets/Images/Menus/', 'http'])) {
+                Storage::disk('public')->delete($oldPath);
+            }
+            $data['image_product_url'] = $request->file('image')->store('Images/Menus', 'public');
+        }
+        $menu->update($data);
 
         return redirect()->route('menus.index')->with('success', 'Menu item updated successfully.');
     }

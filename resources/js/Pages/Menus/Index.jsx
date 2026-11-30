@@ -8,39 +8,65 @@ import InputError from '@/Components/InputError';
 import PrimaryButton from '@/Components/PrimaryButton';
 import SecondaryButton from '@/Components/SecondaryButton';
 import { Head, useForm, router } from '@inertiajs/react';
-import {Plus} from 'lucide-react';
+import { Plus, ExternalLink } from 'lucide-react';
 
 export default function Index({ menus, canManage }) {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingMenu, setEditingMenu] = useState(null);
+    const [previewUrl, setPreviewUrl] = useState(null);
+    const [fileName, setFileName] = useState('');
 
-    const { data, setData, post, put, processing, errors, reset, clearErrors } = useForm({
+    const { data, setData, post, processing, errors, reset, clearErrors } = useForm({
+        _method: 'POST',
         name: '',
         description: '',
         price: '',
         discount_price: '',
         badge_text: '',
-        image_product_url: '',
+        image: null,
         is_available: true,
     });
 
+    const resolveImageUrl = (path) => {
+        if (!path) return null;
+        if (path.startsWith('http') || path.startsWith('/assets/') || path.startsWith('/storage/')) {
+            return path;
+        }
+        return `/storage/${path}`;
+    };
+
     const openCreateModal = () => {
         setEditingMenu(null);
+        setPreviewUrl(null);
+        setFileName('');
         clearErrors();
-        reset();
+        setData({
+            _method: 'POST',
+            name: '',
+            description: '',
+            price: '',
+            discount_price: '',
+            badge_text: '',
+            image: null,
+            is_available: true,
+        });
         setIsModalOpen(true);
     };
 
     const openEditModal = (menu) => {
         setEditingMenu(menu);
+        const resolved = resolveImageUrl(menu.image_product_url);
+        setPreviewUrl(resolved);
+        setFileName(menu.image_product_url ? menu.image_product_url.split('/').pop() : '');
         clearErrors();
         setData({
+            _method: 'PUT',
             name: menu.name,
             description: menu.description || '',
             price: menu.price,
             discount_price: menu.discount_price || '',
             badge_text: menu.badge_text || '',
-            image_product_url: menu.image_product_url || '',
+            image: null,
             is_available: Boolean(menu.is_available),
         });
         setIsModalOpen(true);
@@ -49,17 +75,30 @@ export default function Index({ menus, canManage }) {
     const closeModal = () => {
         setIsModalOpen(false);
         setEditingMenu(null);
+        setPreviewUrl(null);
+        setFileName('');
         reset();
+    };
+
+    const handleImageChange = (e) => {
+        const file = e.target.files[0];
+        setData('image', file || null);
+        if (file) {
+            setPreviewUrl(URL.createObjectURL(file));
+            setFileName(file.name);
+        }
     };
 
     const handleSubmit = (e) => {
         e.preventDefault();
         if (editingMenu) {
-            put(route('menus.update', editingMenu.id), {
+            post(route('menus.update', editingMenu.id), {
+                forceFormData: true,
                 onSuccess: () => closeModal(),
             });
         } else {
             post(route('menus.store'), {
+                forceFormData: true,
                 onSuccess: () => closeModal(),
             });
         }
@@ -80,7 +119,7 @@ export default function Index({ menus, canManage }) {
                     </h2>
                     {canManage && (
                         <PrimaryButton onClick={openCreateModal}>
-                            <Plus className="h-4 w-4 mr-2 stroke-[2.5]" />
+                            <Plus className="mr-2 h-4 w-4 stroke-[2.5]" />
                             Tambah Menu Baru
                         </PrimaryButton>
                     )}
@@ -91,14 +130,16 @@ export default function Index({ menus, canManage }) {
 
             <div className="py-10">
                 <div className="mx-auto max-w-7xl sm:px-6 lg:px-8">
-                    {/* Daftar Kartu Menu memakai komponen reusable MenuCard */}
                     <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
                         {menus.map((menu) => (
                             <MenuCard
                                 key={menu.id}
-                                menu={menu}
+                                menu={{
+                                    ...menu,
+                                    image_product_url: resolveImageUrl(menu.image_product_url),
+                                }}
                                 canManage={canManage}
-                                onEdit={openEditModal}
+                                onEdit={() => openEditModal(menu)}
                                 onDelete={handleDelete}
                                 onSelect={() => router.visit(route('subscriptions.create'))}
                             />
@@ -107,7 +148,6 @@ export default function Index({ menus, canManage }) {
                 </div>
             </div>
 
-            {/* Modal Form Tambah & Edit Menu (Khusus Admin) */}
             <Modal show={isModalOpen} onClose={closeModal}>
                 <form onSubmit={handleSubmit} className="p-6">
                     <h2 className="text-lg font-semibold text-gray-900">
@@ -149,7 +189,7 @@ export default function Index({ menus, canManage }) {
                                     value={data.price}
                                     onChange={(e) => setData('price', e.target.value)}
                                     required
-                                    min ="0"
+                                    min="0"
                                 />
                                 <InputError message={errors.price} className="mt-1" />
                             </div>
@@ -167,35 +207,70 @@ export default function Index({ menus, canManage }) {
                             </div>
                         </div>
 
-                        <div className="grid grid-cols-2 gap-3">
-                            <div>
-                                <InputLabel htmlFor="badge_text" value="Label Badge (Opsional)" />
-                                <TextInput
-                                    id="badge_text"
-                                    placeholder="Misal: Customizable / Best Seller"
-                                    className="mt-1 block w-full"
-                                    value={data.badge_text}
-                                    onChange={(e) => setData('badge_text', e.target.value)}
-                                />
-                                <InputError message={errors.badge_text} className="mt-1" />
-                            </div>
-                            <div>
-                                <InputLabel htmlFor="image_product_url" value="URL Gambar (Opsional)" />
-                                <TextInput
-                                    id="image_product_url"
-                                    type="url"
-                                    placeholder="https://..."
-                                    className="mt-1 block w-full"
-                                    value={data.image_product_url}
-                                    onChange={(e) => setData('image_product_url', e.target.value)}
-                                />
-                                <InputError message={errors.image_product_url} className="mt-1" />
-                            </div>
+                        <div>
+                            <InputLabel htmlFor="badge_text" value="Label Badge (Opsional)" />
+                            <TextInput
+                                id="badge_text"
+                                placeholder="Misal: Customizable / Best Seller"
+                                className="mt-1 block w-full"
+                                value={data.badge_text}
+                                onChange={(e) => setData('badge_text', e.target.value)}
+                            />
+                            <InputError message={errors.badge_text} className="mt-1" />
+                        </div>
+
+                        <div>
+                            <InputLabel
+                                htmlFor="image"
+                                value={editingMenu ? 'Foto Menu (Kosongkan jika tidak diganti)' : 'Foto Menu'}
+                            />
+
+                            {/* Baris 1: Input File Compact Seukuran TextInput */}
+                            <input
+                                id="image"
+                                type="file"
+                                accept="image/jpeg,image/png,image/jpg,image/webp"
+                                className="mt-1 block w-full cursor-pointer rounded-md border border-gray-300 bg-white p-1.5 text-sm text-gray-600 shadow-sm transition hover:border-indigo-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 file:mr-3 file:cursor-pointer file:rounded file:border-0 file:bg-indigo-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100"
+                                onChange={handleImageChange}
+                                required={!editingMenu}
+                            />
+
+                            {/* Baris 2: Preview Muncul Hanya Jika Ada Gambar */}
+                            {previewUrl && (
+                                <div className="mt-2.5 flex items-center gap-3 rounded-lg border border-gray-200 bg-gray-50 p-2">
+                                    <img
+                                        src={previewUrl}
+                                        alt="Preview Menu"
+                                        className="h-14 w-20 shrink-0 rounded-md border border-gray-200 object-cover"
+                                    />
+                                    <div className="min-w-0 flex-1">
+                                        {fileName && (
+                                            <a
+                                                href={previewUrl}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="inline-flex max-w-full items-center gap-1 text-xs font-semibold text-gray-800 underline decoration-indigo-400 hover:text-indigo-600"
+                                                title="Buka gambar ukuran penuh di tab baru"
+                                            >
+                                                <span className="truncate">{fileName}</span>
+                                                <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                                            </a>
+                                        )}
+                                        <p className="mt-0.5 text-xs text-gray-500">
+                                            Klik link di atas untuk lihat ukuran penuh
+                                        </p>
+                                    </div>
+                                </div>
+                            )}
+
+                            <InputError message={errors.image} className="mt-1" />
                         </div>
                     </div>
 
                     <div className="mt-6 flex justify-end gap-3">
-                        <SecondaryButton onClick={closeModal}>Batal</SecondaryButton>
+                        <SecondaryButton type="button" onClick={closeModal}>
+                            Batal
+                        </SecondaryButton>
                         <PrimaryButton disabled={processing}>
                             {editingMenu ? 'Simpan Perubahan' : 'Simpan Menu'}
                         </PrimaryButton>

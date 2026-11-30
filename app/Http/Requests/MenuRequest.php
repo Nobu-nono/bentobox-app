@@ -32,7 +32,7 @@ class MenuRequest extends FormRequest
             'description' => 'nullable|string',
             'price' => 'required|numeric|min:0',
             'discount_price' => $discountRules,
-            'image_product_url' => 'nullable|url|max:255',
+            'image' => ($this->isMethod('post') ? 'required' : 'nullable') . '|image|mimes:jpeg,png,jpg,gif|max:2048',
             'badge_text' => 'nullable|string|max:50',
             'is_available' => 'boolean',
         ];
