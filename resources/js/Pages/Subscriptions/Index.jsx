@@ -64,17 +64,12 @@ export default function Index({ subscriptions = [], canManage = false }) {
         const Icon = config.icon;
 
         return (
-            <div className="group relative inline-flex justify-center">
-                <span
-                    aria-label={config.label}
-                    className={`inline-flex h-10 w-10 items-center justify-center rounded-full border transition-transform duration-150 group-hover:scale-105 ${config.className}`}
-                >
-                    <Icon className="h-5 w-5 stroke-[2.2]" />
-                </span>
-                <span className="pointer-events-none absolute right-full top-1/2 z-10 mr-2 -translate-y-1/2 whitespace-nowrap rounded-lg bg-gray-900 px-2.5 py-1 text-[11px] font-semibold text-white opacity-0 shadow-md transition-opacity duration-150 group-hover:opacity-100">
-                    {config.label}
-                </span>
-            </div>
+            <span
+                aria-label={config.label}
+                className={`inline-flex h-10 w-10 items-center justify-center rounded-full border ${config.className}`}
+            >
+                <Icon className="h-5 w-5 stroke-[2.2]" />
+            </span>
         );
     };
 
