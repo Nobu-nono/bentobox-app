@@ -6,7 +6,12 @@ use App\Http\Controllers\DeliveryScheduleController;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\SubscriptionController;
+use App\Models\CutoffPenalty;
+use App\Models\DeliverySchedule;
+use App\Models\Menu;
+use App\Models\Subscription;
 use Illuminate\Foundation\Application;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -19,8 +24,49 @@ Route::get('/', function () {
     ]);
 });
 
-Route::get('/dashboard', function () {
-    return Inertia::render('Dashboard');
+Route::get('/dashboard', function (Request $request) {
+    $user = $request->user();
+    $isAdmin = in_array($user->role, ['admin', 'manager']);
+    $isCourier = $user->role === 'courier';
+
+    if ($isAdmin) {
+        $stats = [
+            'menusCount' => Menu::count(),
+            'activeSubscriptions' => Subscription::where('status', 'active')->count(),
+            'todayDeliveries' => DeliverySchedule::whereDate('delivery_date', today())
+                ->where('status', '!=', 'cancelled')
+                ->count(),
+            'unsettledPenalties' => CutoffPenalty::where('is_settled', false)->count(),
+        ];
+    } elseif ($isCourier) {
+        $stats = [
+            'readyDeliveries' => DeliverySchedule::where('status', 'ready')->count(),
+            'todayDeliveries' => DeliverySchedule::whereDate('delivery_date', today())
+                ->whereIn('status', ['scheduled', 'preparing', 'ready'])
+                ->count(),
+            'deliveredTotal' => DeliverySchedule::where('status', 'delivered')->count(),
+        ];
+    } else {
+        $stats = [
+            'activeSubscriptions' => Subscription::where('user_id', $user->id)
+                ->where('status', 'active')
+                ->count(),
+            'pendingPayments' => Subscription::where('user_id', $user->id)
+                ->where('status', 'pending')
+                ->count(),
+            'upcomingDeliveries' => DeliverySchedule::whereHas('subscription', fn ($q) => $q->where('user_id', $user->id))
+                ->whereDate('delivery_date', '>=', today())
+                ->whereIn('status', ['scheduled', 'preparing', 'ready'])
+                ->count(),
+            'unsettledPenalties' => CutoffPenalty::where('user_id', $user->id)
+                ->where('is_settled', false)
+                ->count(),
+        ];
+    }
+
+    return Inertia::render('Dashboard', [
+        'stats' => $stats,
+    ]);
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {

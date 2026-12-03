@@ -8,6 +8,7 @@ import FlashMessage from '@/Components/FlashMessage';
 
 export default function AuthenticatedLayout({ header, children }) {
     const user = usePage().props.auth.user;
+    const isCourier = user?.role === 'courier';
 
     const [showingNavigationDropdown, setShowingNavigationDropdown] =
         useState(false);
@@ -31,12 +32,44 @@ export default function AuthenticatedLayout({ header, children }) {
                                 >
                                     Dashboard
                                 </NavLink>
+                                {!isCourier && (
+                                    <>
+                                        <NavLink
+                                            href={route('menus.index')}
+                                            active={route().current('menus.*')}
+                                        >
+                                            Menu
+                                        </NavLink>
+                                        <NavLink
+                                            href={route('subscriptions.index')}
+                                            active={route().current('subscriptions.*')}
+                                        >
+                                            Langganan
+                                        </NavLink>
+                                    </>
+                                )}
                                 <NavLink
-                                    href={route('menus.index')}
-                                    active={route().current('menus.*')}
+                                    href={route('delivery-schedules.index')}
+                                    active={route().current('delivery-schedules.*')}
                                 >
-                                    Katalog Menu
+                                    Jadwal Kirim
                                 </NavLink>
+                                {!isCourier && (
+                                    <>
+                                        <NavLink
+                                            href={route('payments.index')}
+                                            active={route().current('payments.*')}
+                                        >
+                                            Pembayaran
+                                        </NavLink>
+                                        <NavLink
+                                            href={route('cutoff-penalties.index')}
+                                            active={route().current('cutoff-penalties.*')}
+                                        >
+                                            Denda Cut-off
+                                        </NavLink>
+                                    </>
+                                )}
                             </div>
                         </div>
 
@@ -141,12 +174,44 @@ export default function AuthenticatedLayout({ header, children }) {
                         >
                             Dashboard
                         </ResponsiveNavLink>
+                        {!isCourier && (
+                            <>
+                                <ResponsiveNavLink
+                                    href={route('menus.index')}
+                                    active={route().current('menus.*')}
+                                >
+                                    Menu
+                                </ResponsiveNavLink>
+                                <ResponsiveNavLink
+                                    href={route('subscriptions.index')}
+                                    active={route().current('subscriptions.*')}
+                                >
+                                    Langganan
+                                </ResponsiveNavLink>
+                            </>
+                        )}
                         <ResponsiveNavLink
-                            href={route('menus.index')}
-                            active={route().current('menus.*')}
+                            href={route('delivery-schedules.index')}
+                            active={route().current('delivery-schedules.*')}
                         >
-                            Katalog Menu
+                            Jadwal Kirim
                         </ResponsiveNavLink>
+                        {!isCourier && (
+                            <>
+                                <ResponsiveNavLink
+                                    href={route('payments.index')}
+                                    active={route().current('payments.*')}
+                                >
+                                    Pembayaran
+                                </ResponsiveNavLink>
+                                <ResponsiveNavLink
+                                    href={route('cutoff-penalties.index')}
+                                    active={route().current('cutoff-penalties.*')}
+                                >
+                                    Denda Cut-off
+                                </ResponsiveNavLink>
+                            </>
+                        )}
                     </div>
 
                     <div className="border-t border-gray-200 pb-1 pt-4">
@@ -182,6 +247,8 @@ export default function AuthenticatedLayout({ header, children }) {
                     </div>
                 </header>
             )}
+
+            <FlashMessage />
 
             <main>{children}</main>
         </div>

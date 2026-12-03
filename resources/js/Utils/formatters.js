@@ -16,3 +16,11 @@ export const formatTanggalIndo = (dateString) => {
         year: 'numeric',
     });
 };
+
+export const resolveImageUrl = (path) => {
+    if (!path) return null;
+    if (path.startsWith('http') || path.startsWith('/assets/') || path.startsWith('/storage/')) {
+        return path;
+    }
+    return `/storage/${path.replace(/^\/+/, '')}`;
+};

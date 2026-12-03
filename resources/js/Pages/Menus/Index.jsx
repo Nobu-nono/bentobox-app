@@ -9,6 +9,7 @@ import PrimaryButton from '@/Components/PrimaryButton';
 import SecondaryButton from '@/Components/SecondaryButton';
 import { Head, useForm, router } from '@inertiajs/react';
 import { Plus, ExternalLink } from 'lucide-react';
+import { resolveImageUrl } from '@/Utils/formatters';
 
 export default function Index({ menus, canManage }) {
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -26,14 +27,6 @@ export default function Index({ menus, canManage }) {
         image: null,
         is_available: true,
     });
-
-    const resolveImageUrl = (path) => {
-        if (!path) return null;
-        if (path.startsWith('http') || path.startsWith('/assets/') || path.startsWith('/storage/')) {
-            return path;
-        }
-        return `/storage/${path}`;
-    };
 
     const openCreateModal = () => {
         setEditingMenu(null);
@@ -109,13 +102,17 @@ export default function Index({ menus, canManage }) {
             router.delete(route('menus.destroy', menu.id));
         }
     };
+    
+    const handleSelectMenu = (menu) => {
+        router.get(route('subscriptions.create'), { menu_id: menu.id });
+    };
 
     return (
         <AuthenticatedLayout
             header={
                 <div className="flex items-center justify-between">
                     <h2 className="text-xl font-bold leading-tight text-gray-800">
-                        Katalog Menu BentoBox
+                        Menu BentoBox
                     </h2>
                     {canManage && (
                         <PrimaryButton onClick={openCreateModal}>
@@ -126,7 +123,7 @@ export default function Index({ menus, canManage }) {
                 </div>
             }
         >
-            <Head title="Katalog Menu" />
+            <Head title="Menu" />
 
             <div className="py-10">
                 <div className="mx-auto max-w-7xl sm:px-6 lg:px-8">
@@ -141,7 +138,7 @@ export default function Index({ menus, canManage }) {
                                 canManage={canManage}
                                 onEdit={() => openEditModal(menu)}
                                 onDelete={handleDelete}
-                                onSelect={() => router.visit(route('subscriptions.create'))}
+                                onSelect={handleSelectMenu}
                             />
                         ))}
                     </div>
@@ -225,7 +222,6 @@ export default function Index({ menus, canManage }) {
                                 value={editingMenu ? 'Foto Menu (Kosongkan jika tidak diganti)' : 'Foto Menu'}
                             />
 
-                            {/* Baris 1: Input File Compact Seukuran TextInput */}
                             <input
                                 id="image"
                                 type="file"
@@ -235,7 +231,6 @@ export default function Index({ menus, canManage }) {
                                 required={!editingMenu}
                             />
 
-                            {/* Baris 2: Preview Muncul Hanya Jika Ada Gambar */}
                             {previewUrl && (
                                 <div className="mt-2.5 flex items-center gap-3 rounded-lg border border-gray-200 bg-gray-50 p-2">
                                     <img

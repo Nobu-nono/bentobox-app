@@ -2,63 +2,54 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CutoffPenalty;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 
 class CutoffPenaltyController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Display a listing of cut-off cancellation penalties.
      */
-    public function index()
+    public function index(Request $request)
     {
-        //
+        $user = $request->user();
+        $canManage = in_array($user->role, ['admin', 'manager']);
+
+        $query = CutoffPenalty::with([
+            'user',
+            'deliverySchedule.menu',
+            'deliverySchedule.subscription',
+        ])->latest();
+
+        if (!$canManage) {
+            $query->where('user_id', $user->id);
+        }
+
+        return Inertia::render('CutoffPenalties/Index', [
+            'penalties' => $query->get(),
+            'canManage' => $canManage,
+        ]);
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Settle a cut-off penalty (simulated customer payment or admin confirmation).
      */
-    public function create()
+    public function update(Request $request, CutoffPenalty $cutoffPenalty)
     {
-        //
-    }
+        $user = $request->user();
+        $canManage = in_array($user->role, ['admin', 'manager']);
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
-    }
+        if ($cutoffPenalty->user_id !== $user->id && !$canManage) {
+            abort(403, 'Anda tidak memiliki akses untuk memproses denda ini.');
+        }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
+        if ($cutoffPenalty->is_settled) {
+            return back()->with('error', 'Denda ini sudah berstatus lunas.');
+        }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
+        $cutoffPenalty->update(['is_settled' => true]);
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+        return back()->with('success', 'Denda keterlambatan cut-off berhasil dilunasi.');
     }
 }
