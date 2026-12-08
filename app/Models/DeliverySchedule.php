@@ -4,17 +4,22 @@ namespace App\Models;
 
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
+use MongoDB\Laravel\Eloquent\Model;
 
 class DeliverySchedule extends Model
 {
     use HasFactory;
 
-    protected $guarded = ['id'];
+    protected $connection = 'mongodb';
+    protected $table = 'delivery_schedules';
+    protected $guarded = ['id', '_id'];
 
-    protected $casts = [
-        'delivery_date' => 'date:Y-m-d',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'delivery_date' => 'date:Y-m-d',
+        ];
+    }
 
     public function subscription()
     {

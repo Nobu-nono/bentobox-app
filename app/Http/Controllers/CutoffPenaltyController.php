@@ -40,7 +40,7 @@ class CutoffPenaltyController extends Controller
         $user = $request->user();
         $canManage = in_array($user->role, ['admin', 'manager']);
 
-        if ($cutoffPenalty->user_id !== $user->id && !$canManage) {
+        if ((string) $cutoffPenalty->user_id !== (string) $user->id && !$canManage) {
             abort(403, 'Anda tidak memiliki akses untuk memproses denda ini.');
         }
 

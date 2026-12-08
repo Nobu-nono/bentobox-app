@@ -58,7 +58,7 @@ export default function Dashboard({ stats = {} }) {
                     href: route('delivery-schedules.index'),
                     cta: 'Buka Pengiriman',
                     icon: Truck,
-                    accent: 'border-indigo-200 bg-indigo-50/80 text-indigo-600',
+                    accent: 'border-orange-200 bg-orange-50/80 text-orange-600',
                 },
                 {
                     title: 'Jadwal Hari Ini',

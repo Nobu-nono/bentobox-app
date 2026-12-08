@@ -5,7 +5,7 @@ import { formatRupiah, resolveImageUrl } from '@/Utils/formatters';
 import { Calendar, CheckCircle2, ArrowLeft, UtensilsCrossed } from 'lucide-react';
 import InputError from '@/Components/InputError';
 import InputLabel from '@/Components/InputLabel';
-import TextInput from '@/Components/TextInput';
+import DatePickerCalendar from '@/Components/DatePickerCalendar';
 import PrimaryButton from '@/Components/PrimaryButton';
 
 const PACKAGES = [
@@ -16,8 +16,16 @@ const PACKAGES = [
 
 export default function Create({ auth, menus = [], selectedMenuId = null }) {
     const [failedImages, setFailedImages] = useState({});
-    const defaultMenu = menus.find((m) => m.id === selectedMenuId) || menus[0] || null;
-    const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+    const defaultMenu =
+        menus.find((m) => String(m.id) === String(selectedMenuId)) || menus[0] || null;
+    const tomorrow = useMemo(() => {
+        const d = new Date();
+        d.setDate(d.getDate() + 1);
+        const year = d.getFullYear();
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }, []);
 
     const { data, setData, post, processing, errors } = useForm({
         menu_id: defaultMenu ? defaultMenu.id : '',
@@ -28,7 +36,7 @@ export default function Create({ auth, menus = [], selectedMenuId = null }) {
     });
 
     const activeMenu = useMemo(
-        () => menus.find((m) => Number(m.id) === Number(data.menu_id)) || null,
+        () => menus.find((m) => String(m.id) === String(data.menu_id)) || null,
         [menus, data.menu_id]
     );
 
@@ -97,7 +105,7 @@ export default function Create({ auth, menus = [], selectedMenuId = null }) {
 
                                 <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                                     {menus.map((menu) => {
-                                        const isSelected = Number(data.menu_id) === menu.id;
+                                        const isSelected = String(data.menu_id) === String(menu.id);
                                         const price =
                                             Number(menu.discount_price) > 0
                                                 ? menu.discount_price
@@ -110,8 +118,8 @@ export default function Create({ auth, menus = [], selectedMenuId = null }) {
                                                 key={menu.id}
                                                 onClick={() => setData('menu_id', menu.id)}
                                                 className={`flex items-center gap-3 rounded-xl border p-3 text-left transition ${isSelected
-                                                        ? 'border-red-600 bg-red-50/40 ring-1 ring-red-600'
-                                                        : 'border-gray-200 hover:border-red-300'
+                                                    ? 'border-red-600 bg-red-50/40 ring-1 ring-red-600'
+                                                    : 'border-gray-200 hover:border-red-300'
                                                     }`}
                                             >
                                                 {imageUrl && !failedImages[menu.id] ? (
@@ -162,8 +170,8 @@ export default function Create({ auth, menus = [], selectedMenuId = null }) {
                                                 key={pkg.days}
                                                 onClick={() => handleSelectPackage(pkg)}
                                                 className={`rounded-xl border p-4 text-left transition ${active
-                                                        ? 'border-red-600 bg-red-50/40 ring-1 ring-red-600'
-                                                        : 'border-gray-200 hover:border-red-300'
+                                                    ? 'border-red-600 bg-red-50/40 ring-1 ring-red-600'
+                                                    : 'border-gray-200 hover:border-red-300'
                                                     }`}
                                             >
                                                 <span className="inline-block rounded-full bg-red-100 px-2.5 py-0.5 text-[11px] font-bold text-red-700">
@@ -189,14 +197,12 @@ export default function Create({ auth, menus = [], selectedMenuId = null }) {
                                 <div className="mt-4 space-y-4">
                                     <div>
                                         <InputLabel htmlFor="start_date" value="Tanggal Mulai Kirim" />
-                                        <TextInput
+                                        <DatePickerCalendar
                                             id="start_date"
-                                            type="date"
-                                            min={tomorrow}
                                             value={data.start_date}
-                                            onChange={(e) => setData('start_date', e.target.value)}
-                                            className="mt-1 block w-full sm:w-64"
-                                            required
+                                            minDate={tomorrow}
+                                            durationDays={data.duration_days}
+                                            onChange={(nextDate) => setData('start_date', nextDate)}
                                         />
                                         <InputError message={errors.start_date} className="mt-1" />
                                     </div>

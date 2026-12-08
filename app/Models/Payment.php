@@ -3,11 +3,14 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
+use MongoDB\Laravel\Eloquent\Model;
 
 class Payment extends Model
 {
     use HasFactory;
+
+    protected $connection = 'mongodb';
+    protected $table = 'payments';
 
     protected $fillable = [
         'subscription_id',
@@ -23,7 +26,7 @@ class Payment extends Model
     protected function casts(): array
     {
         return [
-            'amount' => 'decimal:2',
+            'amount' => 'float',
             'paid_at' => 'datetime',
         ];
     }

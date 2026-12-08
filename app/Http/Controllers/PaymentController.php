@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Payment;
 use App\Models\Subscription;
+use App\Rules\MongoExists;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -44,9 +45,7 @@ class PaymentController extends Controller
             'payments' => $paymentsQuery->get(),
             'pendingSubscriptions' => $pendingSubscriptions,
             'canManage' => $canManage,
-            'selectedSubscriptionId' => $request->query('subscription_id')
-                ? (int) $request->query('subscription_id')
-                : null,
+            'selectedSubscriptionId' => $request->query('subscription_id') ?: null,
         ]);
     }
 
@@ -64,7 +63,7 @@ class PaymentController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'subscription_id' => 'required|exists:subscriptions,id',
+            'subscription_id' => ['required', new MongoExists(Subscription::class, 'Langganan yang dipilih tidak ditemukan.')],
             'payment_method' => 'required|string|in:QRIS,BRIVA,GoPay',
             'payment_code' => 'nullable|string|max:100',
         ]);
@@ -72,7 +71,7 @@ class PaymentController extends Controller
         $subscription = Subscription::with('payment')->findOrFail($validated['subscription_id']);
         $user = $request->user();
 
-        if ($subscription->user_id !== $user->id && !in_array($user->role, ['admin', 'manager'])) {
+        if ((string) $subscription->user_id !== (string) $user->id && !in_array($user->role, ['admin', 'manager'])) {
             abort(403, 'Anda tidak memiliki akses untuk membayar langganan ini.');
         }
 

@@ -29,6 +29,8 @@ class MenuController extends Controller
     public function store(MenuRequest $request)
     {
         $data = $request->validated();
+        unset($data['image']);
+
         if ($request->hasFile('image')) {
             $data['image_product_url'] = $request->file('image')->store('Images/Menus', 'public');
         }
@@ -43,9 +45,10 @@ class MenuController extends Controller
     public function update(MenuRequest $request, Menu $menu)
     {
         $data = $request->validated();
+        unset($data['image']);
 
         if ($request->hasFile('image')) {
-            $oldPath = $menu->getRawOriginal('image');
+            $oldPath = $menu->getRawOriginal('image_product_url') ?? $menu->image_product_url;
             if ($oldPath && ! Str::startsWith($oldPath, ['/assets/Images/Menus/', 'http'])) {
                 Storage::disk('public')->delete($oldPath);
             }
@@ -61,6 +64,15 @@ class MenuController extends Controller
      */
     public function destroy(Menu $menu)
     {
+        if ($menu->deliverySchedules()->exists()) {
+            return back()->with('error', 'Menu tidak dapat dihapus karena masih digunakan pada jadwal pengiriman.');
+        }
+
+        $oldPath = $menu->getRawOriginal('image_product_url') ?? $menu->image_product_url;
+        if ($oldPath && ! Str::startsWith($oldPath, ['/assets/Images/Menus/', 'http'])) {
+            Storage::disk('public')->delete($oldPath);
+        }
+
         $menu->delete();
 
         return redirect()->route('menus.index')->with('success', 'Menu item deleted successfully.');

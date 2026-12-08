@@ -37,7 +37,7 @@ const SCHEDULE_STATUS = {
     },
     ready: {
         label: 'Siap Antar',
-        className: 'border-indigo-200 bg-white text-indigo-600 ring-1 ring-indigo-500/10',
+        className: 'border-orange-200 bg-white text-orange-600 ring-1 ring-orange-500/10',
         icon: PackageCheck,
     },
     delivered: {
@@ -443,7 +443,7 @@ export default function Index({
                                                                                 'ready',
                                                                             )
                                                                         }
-                                                                        className="inline-flex h-10 items-center gap-1.5 rounded-full border border-indigo-200 bg-white px-3.5 text-xs font-bold text-indigo-600 shadow-sm transition hover:bg-indigo-50"
+                                                                        className="inline-flex h-10 items-center gap-1.5 rounded-full border border-orange-200 bg-white px-3.5 text-xs font-bold text-orange-600 shadow-sm transition hover:bg-orange-50"
                                                                     >
                                                                         <PackageCheck className="h-4 w-4" />
                                                                         Siap Antar
@@ -523,7 +523,7 @@ export default function Index({
                                 <InputLabel value="Pilih Menu Pengganti" />
                                 <div className="mt-2 grid max-h-64 grid-cols-1 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-2">
                                     {menus.map((menu) => {
-                                        const active = Number(editForm.data.menu_id) === menu.id;
+                                        const active = String(editForm.data.menu_id) === String(menu.id);
                                         const imgUrl = resolveImageUrl(menu.image_product_url);
 
                                         return (

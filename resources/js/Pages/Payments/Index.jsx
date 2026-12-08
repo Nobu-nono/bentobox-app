@@ -71,11 +71,11 @@ export default function Index({
     useEffect(() => {
         if (
             selectedSubscriptionId &&
-            Number(autoOpenedSubscriptionIdRef.current) !== Number(selectedSubscriptionId) &&
+            String(autoOpenedSubscriptionIdRef.current) !== String(selectedSubscriptionId) &&
             pendingSubscriptions.length > 0
         ) {
             const match = pendingSubscriptions.find(
-                (sub) => Number(sub.id) === Number(selectedSubscriptionId),
+                (sub) => String(sub.id) === String(selectedSubscriptionId),
             );
             if (match) {
                 autoOpenedSubscriptionIdRef.current = selectedSubscriptionId;

@@ -169,7 +169,7 @@ export default function Index({ menus, canManage }) {
                             <textarea
                                 id="description"
                                 rows="3"
-                                className="mt-1 block w-full resize-none rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                                className="mt-1 block w-full resize-none rounded-lg border-stone-300 shadow-sm focus:border-red-500 focus:ring-red-500"
                                 value={data.description}
                                 onChange={(e) => setData('description', e.target.value)}
                             />
@@ -226,7 +226,7 @@ export default function Index({ menus, canManage }) {
                                 id="image"
                                 type="file"
                                 accept="image/jpeg,image/png,image/jpg,image/webp"
-                                className="mt-1 block w-full cursor-pointer rounded-md border border-gray-300 bg-white p-1.5 text-sm text-gray-600 shadow-sm transition hover:border-indigo-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 file:mr-3 file:cursor-pointer file:rounded file:border-0 file:bg-indigo-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100"
+                                className="mt-1 block w-full cursor-pointer rounded-lg border border-stone-300 bg-white p-1.5 text-sm text-stone-600 shadow-sm transition hover:border-red-400 focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500 file:mr-3 file:cursor-pointer file:rounded file:border-0 file:bg-red-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-red-700 hover:file:bg-red-100"
                                 onChange={handleImageChange}
                                 required={!editingMenu}
                             />
@@ -244,7 +244,7 @@ export default function Index({ menus, canManage }) {
                                                 href={previewUrl}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                className="inline-flex max-w-full items-center gap-1 text-xs font-semibold text-gray-800 underline decoration-indigo-400 hover:text-indigo-600"
+                                                className="inline-flex max-w-full items-center gap-1 text-xs font-semibold text-stone-800 underline decoration-red-400 hover:text-red-600"
                                                 title="Buka gambar ukuran penuh di tab baru"
                                             >
                                                 <span className="truncate">{fileName}</span>

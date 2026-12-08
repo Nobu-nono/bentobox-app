@@ -2,11 +2,11 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use App\Models\Menu;
-use Illuminate\Support\Facades\Hash;
+use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
@@ -17,31 +17,41 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        User::create([
-            'name' => 'Admin BentoBox',
-            'email' => 'adminbentobox@gmail.com',
-            'password' => Hash::make('adminbentobox123'),
-            'role' => 'admin',
-            'phone' => '081234567890',
-        ]);
+        $users = [
+            [
+                'name' => 'Admin BentoBox',
+                'email' => 'adminbentobox@gmail.com',
+                'password' => Hash::make('adminbentobox123'),
+                'role' => 'admin',
+                'phone' => '081234567890',
+                'email_verified_at' => now(),
+            ],
+            [
+                'name' => 'Kurir BentoBox',
+                'email' => 'kurirbentobox@gmail.com',
+                'password' => Hash::make('kurirbentobox123'),
+                'role' => 'courier',
+                'phone' => '081234567891',
+                'email_verified_at' => now(),
+            ],
+            [
+                'name' => 'Customer BentoBox',
+                'email' => 'customerbentobox@gmail.com',
+                'password' => Hash::make('customerbentobox123'),
+                'role' => 'customer',
+                'phone' => '081234567892',
+                'email_verified_at' => now(),
+            ],
+        ];
 
-        User::create([
-            'name' => 'Kurir BentoBox',
-            'email' => 'kurirbentobox@gmail.com',
-            'password' => Hash::make('kurirbentobox123'),
-            'role' => 'courier',
-            'phone' => '081234567891',
-        ]);
+        foreach ($users as $userData) {
+            User::updateOrCreate(
+                ['email' => $userData['email']],
+                $userData,
+            );
+        }
 
-        User::create([
-            'name' => 'Customer BentoBox',
-            'email' => 'customerbentobox@gmail.com',
-            'password' => Hash::make('customerbentobox123'),
-            'role' => 'customer',
-            'phone' => '081234567892',
-        ]);
-
-        Menu::insert([
+        $menus = [
             [
                 'name' => 'Chicken Teriyaki Bento',
                 'description' => 'Ayam panggang saus teriyaki + Nasi putih hangat + Salad kol wijen sangrai',
@@ -50,8 +60,6 @@ class DatabaseSeeder extends Seeder
                 'badge_text' => 'Promo Hemat',
                 'image_product_url' => '/assets/Images/Menus/chicken-teriyaki-bento.jpg',
                 'is_available' => true,
-                'created_at' => now(),
-                'updated_at' => now(),
             ],
             [
                 'name' => 'Beef Yakiniku Bento',
@@ -61,8 +69,6 @@ class DatabaseSeeder extends Seeder
                 'badge_text' => 'Promo Hemat',
                 'image_product_url' => '/assets/Images/Menus/beef-yakiniku-bento.jpg',
                 'is_available' => true,
-                'created_at' => now(),
-                'updated_at' => now(),
             ],
             [
                 'name' => 'Chicken Katsu Curry Box',
@@ -72,8 +78,6 @@ class DatabaseSeeder extends Seeder
                 'badge_text' => 'Promo Hemat',
                 'image_product_url' => '/assets/Images/Menus/chicken-katsu-curry-box.jpg',
                 'is_available' => true,
-                'created_at' => now(),
-                'updated_at' => now(),
             ],
             [
                 'name' => 'Salmon Teriyaki Bento',
@@ -83,8 +87,6 @@ class DatabaseSeeder extends Seeder
                 'badge_text' => 'Promo Hemat',
                 'image_product_url' => '/assets/Images/Menus/salmon-teriyaki-bento.jpg',
                 'is_available' => true,
-                'created_at' => now(),
-                'updated_at' => now(),
             ],
             [
                 'name' => 'Dori Sambal Matah Fit',
@@ -94,9 +96,14 @@ class DatabaseSeeder extends Seeder
                 'badge_text' => null,
                 'image_product_url' => '/assets/Images/Menus/dori-sambal-matah-fit.jpg',
                 'is_available' => true,
-                'created_at' => now(),
-                'updated_at' => now(),
             ],
-        ]);
+        ];
+
+        foreach ($menus as $menuData) {
+            Menu::updateOrCreate(
+                ['name' => $menuData['name']],
+                $menuData,
+            );
+        }
     }
 }

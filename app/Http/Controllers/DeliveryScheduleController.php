@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\CutoffPenalty;
 use App\Models\DeliverySchedule;
 use App\Models\Menu;
+use App\Rules\MongoExists;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -36,7 +37,7 @@ class DeliveryScheduleController extends Controller
         }
 
         if ($request->filled('subscription_id')) {
-            $query->where('subscription_id', (int) $request->query('subscription_id'));
+            $query->where('subscription_id', $request->query('subscription_id'));
         }
 
         $schedules = $query->get()->map(function (DeliverySchedule $schedule) {
@@ -54,9 +55,7 @@ class DeliveryScheduleController extends Controller
             'menus' => Menu::available()->orderBy('name')->get(),
             'canManageKitchen' => $canManageKitchen,
             'isCourier' => $isCourier,
-            'subscriptionFilter' => $request->query('subscription_id')
-                ? (int) $request->query('subscription_id')
-                : null,
+            'subscriptionFilter' => $request->query('subscription_id') ?: null,
         ]);
     }
 
@@ -105,7 +104,7 @@ class DeliveryScheduleController extends Controller
         }
 
         // Menu / notes update by Customer before cut-off
-        if ($deliverySchedule->subscription->user_id !== $user->id && !$canManageKitchen) {
+        if ((string) $deliverySchedule->subscription->user_id !== (string) $user->id && !$canManageKitchen) {
             abort(403, 'Anda tidak memiliki akses untuk mengubah jadwal ini.');
         }
 
@@ -118,7 +117,7 @@ class DeliveryScheduleController extends Controller
         }
 
         $validated = $request->validate([
-            'menu_id' => 'required|exists:menus,id',
+            'menu_id' => ['required', new MongoExists(Menu::class, 'Menu yang dipilih tidak ditemukan.')],
             'delivery_notes' => 'nullable|string|max:500',
         ]);
 
@@ -138,7 +137,7 @@ class DeliveryScheduleController extends Controller
         $user = $request->user();
         $canManageKitchen = in_array($user->role, ['admin', 'manager']);
 
-        if ($deliverySchedule->subscription->user_id !== $user->id && !$canManageKitchen) {
+        if ((string) $deliverySchedule->subscription->user_id !== (string) $user->id && !$canManageKitchen) {
             abort(403, 'Anda tidak memiliki akses untuk membatalkan jadwal ini.');
         }
 

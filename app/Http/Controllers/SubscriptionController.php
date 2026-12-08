@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\DeliverySchedule;
 use App\Models\Menu;
 use App\Models\Subscription;
+use App\Rules\MongoExists;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -36,14 +37,14 @@ class SubscriptionController extends Controller
 
         return Inertia::render('Subscriptions/Create', [
             'menus' => $menus,
-            'selectedMenuId' => $request->query('menu_id') ? (int) $request->query('menu_id') : null,
+            'selectedMenuId' => $request->query('menu_id') ?: null,
         ]);
     }
 
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'menu_id'        => 'required|exists:menus,id',
+            'menu_id'        => ['required', new MongoExists(Menu::class, 'Menu yang dipilih tidak ditemukan.')],
             'package_name'   => 'required|string|max:100',
             'duration_days'  => 'required|integer|in:5,10,20',
             'start_date'     => 'required|date|after_or_equal:today',
@@ -91,7 +92,7 @@ class SubscriptionController extends Controller
         $user = $request->user();
         $canManage = in_array($user->role, ['admin', 'manager']);
 
-        if ($subscription->user_id !== $user->id && !$canManage) {
+        if ((string) $subscription->user_id !== (string) $user->id && !$canManage) {
             abort(403, 'Anda tidak memiliki akses untuk membatalkan langganan ini.');
         }
 
